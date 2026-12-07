@@ -9,6 +9,7 @@
     gtag('js', new Date());
     gtag('config', 'G-DV33X4HV8T');
   </script>
+  <script>document.documentElement.classList.add('js');</script>
   <meta charset="UTF-8" />
   <link rel="canonical" href="https://titouan-borde.com/en/" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -29,17 +30,19 @@
   <div class="grain"></div>
   <div class="vignette"></div>
 
-  <nav class="nav" id="nav">
-    <a href="#home" class="brand" aria-label="Titouan Borde"><img class="mark" src="../images/logo-tb.png" alt="TB" /><span class="word">Titouan Borde</span></a>
-    <div class="nav-links" id="navLinks">
-      <a href="#home" class="active">Home</a>
-      <a href="#work">Work</a>
-      <a href="#skills">Skills</a>
-      <a href="#contact">Contact</a>
-    </div>
-    <div class="nav-right">
+  <nav class="nav at-hero" id="nav">
+    <a href="#home" class="brand island" aria-label="Titouan Borde"><img class="mark" src="../images/logo-tb.png" alt="TB" /><span class="word">Titouan Borde</span></a>
+    <div class="nav-right island">
       <a href="../" class="lang" hreflang="fr" lang="fr" aria-label="Version française" title="Français"><img src="../images/france.png" alt="" width="26" height="26" /></a>
-      <button class="burger" id="burger" aria-label="Menu"><i class="fas fa-bars"></i></button>
+      <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span class="burger-bar"></span><span class="burger-bar"></span></button>
+    </div>
+    <div class="nav-panel">
+      <div class="nav-links island" id="navLinks">
+        <span class="nav-item"><a href="#work">Work</a></span>
+        <span class="nav-item"><a href="#skills">Skills</a></span>
+        <span class="nav-item"><a href="/images/Titouan BORDE - CV.pdf" download="BORDE_Titouan_CV">Résumé</a></span>
+        <span class="nav-item"><a href="#contact">Contact</a></span>
+      </div>
     </div>
   </nav>
 
@@ -59,10 +62,40 @@
         </div>
       </div>
       <div class="hero-visual reveal" data-d="2">
-        <div class="hf hero-img" data-depth="14" aria-hidden="true"></div>
+        <nav class="quad hf" data-depth="10" aria-label="Quick access">
+          <div class="quad-halos" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <a class="quad-tile quad-tile--tl" href="#work">
+            <span class="quad-content">
+              <i class="fas fa-layer-group" aria-hidden="true"></i>
+              <span class="quad-name">Work</span>
+              <span class="quad-hint">2 projects</span>
+            </span>
+          </a>
+          <a class="quad-tile quad-tile--tr" href="#skills">
+            <span class="quad-content">
+              <i class="fas fa-code" aria-hidden="true"></i>
+              <span class="quad-name">Skills</span>
+              <span class="quad-hint">12 tools</span>
+            </span>
+          </a>
+          <a class="quad-tile quad-tile--bl" href="/images/Titouan BORDE - CV.pdf" download="BORDE_Titouan_CV">
+            <span class="quad-content">
+              <i class="fas fa-file-arrow-down" aria-hidden="true"></i>
+              <span class="quad-name">Résumé</span>
+              <span class="quad-hint">PDF</span>
+            </span>
+          </a>
+          <a class="quad-tile quad-tile--br" href="#contact">
+            <span class="quad-content">
+              <i class="fas fa-paper-plane" aria-hidden="true"></i>
+              <span class="quad-name">Contact</span>
+              <span class="quad-hint">Quick reply</span>
+            </span>
+          </a>
+        </nav>
       </div>
     </div>
-    <div class="scroll-cue"><span>Scroll</span><div class="rail"></div></div>
+    <div class="scroll-cue" aria-hidden="true"><span class="cue-disc"><i></i><i></i><i></i><i></i></span><span class="cue-label">Scroll</span></div>
   </section>
 
   <section id="work" class="section-pad wrap">
@@ -80,18 +113,18 @@
         </div>
       </div>
       <div class="proj-body">
-        <div class="badge"><i class="fas fa-star"></i> Flagship · Final-year project</div>
+        <div class="badge"><i class="fas fa-star"></i> Flagship project</div>
         <h3 class="proj-title">Vol d'Histoire</h3>
-        <p class="proj-desc">Interactive encyclopedia of military aviation since 1960. Detailed technical sheets, an interactive timeline, authentication and personalized favorites.</p>
-        <p class="proj-desc sm">Full-stack architecture: a vanilla frontend connected to a Node.js / Express backend with a relational PostgreSQL database. Dynamic search, advanced filtering and an admin interface.</p>
+        <p class="proj-desc">Interactive, bilingual encyclopedia of military aviation since 1945. Detailed technical sheets, a filterable hangar, pages for each conflict, an aircraft comparator, an interactive timeline and personal favorites.</p>
+        <p class="proj-desc sm">Full-stack architecture: a vanilla frontend with server-side rendering, a Node.js / Express backend, PostgreSQL with full-text search, a Redis cache, JWT authentication and an admin interface. Over 2,100 automated tests.</p>
         <div class="stats">
-          <div class="stat"><b data-count="383">0</b><span>Aircraft</span></div>
-          <div class="stat"><b data-count="33">0</b><span>Nations</span></div>
-          <div class="stat"><b data-count="5">0</b><span>Generations</span></div>
+          <div class="stat"><b data-count="830">0</b><span>Aircraft</span></div>
+          <div class="stat"><b data-count="35">0</b><span>Nations</span></div>
+          <div class="stat"><b data-count="61">0</b><span>Conflicts</span></div>
         </div>
         <div class="pills">
           <span class="pill">HTML</span><span class="pill">CSS</span><span class="pill">JavaScript</span>
-          <span class="pill">Node.js</span><span class="pill">Express</span><span class="pill">PostgreSQL</span>
+          <span class="pill">Node.js</span><span class="pill">Express</span><span class="pill">PostgreSQL</span><span class="pill">Redis</span>
         </div>
         <div class="proj-actions">
           <a href="https://vol-histoire.titouan-borde.com/" target="_blank" rel="noopener" class="btn btn-fill">Visit the site
@@ -229,5 +262,7 @@
 
   <script src="../toast.js" defer></script>
   <script src="../script.js" defer></script>
+  <script src="../quad.js" defer></script>
+  <script src="../nav-morph.js" defer></script>
 </body>
 </html>

@@ -25,6 +25,18 @@
       --ease-soft:cubic-bezier(.4,0,.2,1);
 
       --maxw:1240px;
+
+      /* Menu mobile flottant — mêmes timings que Vol d'Histoire. Chaque état
+         porte ses délais : l'ouverture dans .open, la fermeture dans la règle
+         de base, miroirs l'un de l'autre autour de --m-total. */
+      --m-ease:cubic-bezier(.625,.05,0,1);
+      --m-dur:.52s;
+      --m-icon:.36s;
+      --m-icon-delay:.2s;
+      --m-panel-delay:.2s;
+      --m-items-delay:.3s;
+      --m-stagger:.03s;
+      --m-total:calc(var(--m-items-delay) + 3 * var(--m-stagger) + var(--m-dur));
     }
 
     *{margin:0;padding:0;box-sizing:border-box}
@@ -67,9 +79,9 @@
       background:radial-gradient(120% 120% at 50% 20%,transparent 55%,rgba(0,0,0,.55) 100%)}
 
     /* ── Layout ── */
-    .wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 40px}
+    .wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding-inline:40px}
     section{position:relative}
-    .section-pad{padding:120px 0}
+    .section-pad{padding-block:120px}
 
     /* ── Reveal ── */
     .reveal{opacity:0;transform:translateY(26px);filter:blur(6px);
@@ -82,33 +94,63 @@
     .reveal[data-d="5"]{transition-delay:.4s}
 
     /* ═══════════ NAV ═══════════ */
+    /* Trois îlots flottants (d'après la navigation de RareUI) : le logo à
+       gauche, une pilule centrale avec les sections, la langue à droite.
+       Sur le hero, seuls le logo et la langue restent, sans fond : le menu
+       en quatre quarts tient lieu de navigation. Une fois défilé, les
+       tuiles rejoignent la pilule (nav-morph.js) : --bar installe les fonds,
+       --dock fait apparaître les liens. */
     .nav{position:fixed;top:0;left:0;right:0;z-index:100;
-      display:flex;align-items:center;justify-content:space-between;
-      padding:22px 40px;transition:padding .5s var(--ease),background .5s var(--ease),border-color .5s var(--ease);
-      border-bottom:1px solid transparent}
-    .nav.scrolled{padding:14px 40px;background:rgba(5,5,5,.72);border-bottom-color:var(--line-soft);backdrop-filter:blur(14px)}
-    .brand{display:flex;align-items:center;gap:11px;font-size:1.15rem;font-weight:500;letter-spacing:.16em}
+      display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:16px 24px;pointer-events:none}
+    .nav > *,.nav-links{pointer-events:auto}
+    .island{border:1px solid rgba(247,245,242,calc(.08 * var(--bar,1)));border-radius:999px;
+      background:rgba(13,13,15,calc(.72 * var(--bar,1)));
+      -webkit-backdrop-filter:blur(calc(14px * var(--bar,1)));backdrop-filter:blur(calc(14px * var(--bar,1)));
+      box-shadow:0 10px 30px rgba(0,0,0,calc(.35 * var(--bar,1)))}
+    .js .nav-links,.js .burger{opacity:var(--dock,1)}
+    @media(min-width:921px){
+      .js .nav.at-hero .nav-links{visibility:hidden}
+    }
+
+    .brand{grid-column:1;grid-row:1;justify-self:start;display:flex;align-items:center;gap:11px;padding:6px 18px 6px 8px;
+      font-size:1.15rem;font-weight:500;letter-spacing:.16em}
     .brand .mark{height:36px;width:auto;display:block;filter:saturate(1.05) drop-shadow(0 0 10px rgba(191,168,255,.35))}
     @keyframes breathe{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
     .brand .word{opacity:.92}
 
-    .nav-links{display:flex;align-items:center;gap:38px}
-    .nav-links a{font-size:.82rem;letter-spacing:.04em;color:var(--dim);position:relative;transition:color .4s var(--ease)}
-    .nav-links a::after{content:"";position:absolute;left:0;bottom:-7px;height:1px;width:0;
-      background:linear-gradient(90deg,var(--lavender),var(--paleblue));transition:width .45s var(--ease)}
-    .nav-links a:hover,.nav-links a.active{color:var(--ivory)}
-    .nav-links a:hover::after,.nav-links a.active::after{width:100%}
-    .nav-right{display:flex;align-items:center;gap:20px}
-    .lang{display:inline-flex;width:36px;height:36px;padding:4px;border:1px solid var(--line);border-radius:50%;
-      transition:border-color .4s var(--ease),box-shadow .4s var(--ease)}
+    .nav-panel{display:contents}
+    .nav-links{grid-column:2;grid-row:1;display:flex;align-items:center;gap:2px;padding:5px}
+    .nav-item{display:block}
+    .nav-links a{display:block;padding:9px 18px;border-radius:999px;font-size:.82rem;letter-spacing:.04em;color:var(--dim);
+      transition:color .4s var(--ease),background .4s var(--ease)}
+    .nav-links a:hover{color:var(--ivory)}
+    .nav-links a.active{color:var(--ivory);background:rgba(247,245,242,.08);box-shadow:inset 0 0 0 1px rgba(191,168,255,.18)}
+    .nav-links a:focus-visible{outline:2px solid var(--lavender);outline-offset:2px}
+    .nav-right{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;gap:20px;padding:6px}
+    /* Langue : le drapeau seul, l'îlot qui l'entoure fait office de contour
+       (un seul trait). Au survol, l'îlot prend la lueur lavande. */
+    .lang{display:inline-flex;width:36px;height:36px;border-radius:50%;
+      transition:box-shadow .4s var(--ease)}
     .lang img{width:100%;height:100%;border-radius:50%;object-fit:cover;opacity:.8;filter:saturate(.8);
       transition:opacity .4s var(--ease),filter .4s var(--ease)}
-    .lang:hover,.lang:focus-visible{border-color:rgba(191,168,255,.5);box-shadow:0 0 24px rgba(141,124,255,.24)}
+    .lang:hover,.lang:focus-visible{box-shadow:0 0 18px rgba(141,124,255,.35)}
+    .lang:focus-visible{outline:2px solid var(--lavender);outline-offset:3px}
+    .nav-right.island{transition:box-shadow .4s var(--ease)}
+    .nav-right.island:has(.lang:hover,.lang:focus-visible){border-color:rgba(191,168,255,.5);
+      box-shadow:0 10px 30px rgba(0,0,0,calc(.35 * var(--bar,1))),0 0 26px rgba(141,124,255,.28)}
     .lang:hover img,.lang:focus-visible img{opacity:1;filter:none}
-    .burger{display:none;background:none;border:none;color:var(--ivory);font-size:1.2rem}
+    .burger{display:none;position:relative;width:44px;height:44px;border:none;border-radius:14px;
+      background:none;color:var(--ivory);transition:background .3s var(--ease)}
+    .burger:hover,.burger:focus-visible{background:rgba(247,245,242,.06)}
+    .burger-bar{position:absolute;left:11px;top:calc(50% - .75px);width:22px;height:1.5px;border-radius:2px;background:currentColor}
+    .burger-bar:first-child{translate:0 -4px}
+    .burger-bar:last-child{translate:0 4px}
+    .nav-scrim{display:none}
 
     /* ═══════════ HERO ═══════════ */
-    .hero{min-height:100vh;display:flex;align-items:center;padding-top:90px}
+    /* overflow-x:clip : les halos du menu ne créent pas de défilement horizontal,
+       sans gêner le trajet vertical des tuiles vers la barre. */
+    .hero{min-height:100vh;display:flex;align-items:center;padding-top:90px;overflow-x:clip}
     .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;width:100%}
     .hero-copy{position:relative;z-index:1}
     .tagline{display:inline-flex;align-items:center;gap:11px;font-size:.76rem;letter-spacing:.16em;
@@ -137,32 +179,93 @@
     .btn-ghost:hover{transform:translateY(-3px);border-color:rgba(191,168,255,.5);box-shadow:0 0 40px rgba(141,124,255,.22)}
     .btn-ghost:hover i{transform:translateY(3px)}
 
-    /* ═══ Visuel du hero ═══════════════════════════════════════════════════════
-       Image plein cadre : la forme occupe la droite, le vide noir de gauche
-       reçoit le texte. En portrait, la variante verticale place la forme en
-       haut et le texte descend dans le vide du bas. Le calque déborde de 24 px
-       pour que la parallaxe ne découvre jamais ses bords. */
-    .hero-visual{position:absolute;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;
-      overflow:hidden;pointer-events:none;z-index:0;background:var(--void)}
-    .hero-img{position:absolute;inset:-24px;will-change:transform;
-      background:url(images/hero-portfolio.webp) right center/cover no-repeat}
-    @media(orientation:portrait){
-      .hero-img{background-image:url(images/hero-portfolio-mobile.webp);background-position:right top}
-    }
-    /* Texte calé dans le vide du bas. La forme occupe ~90,6vw de haut ; quand
-       l'écran est trop large pour laisser ~450 px au texte (tablette), l'image
-       remonte d'autant, rognant le haut de la forme plutôt que le titre. */
-    @media(orientation:portrait) and (max-width:920px){
-      .hero.hero{align-items:flex-end;padding-bottom:56px}
-      .hero-img{background-position:right 0 top min(0px,calc(100vh - 450px - 90.6vw))}
-      .hero .scroll-cue{display:none}
-    }
+    /* ═══ Menu du hero : quatre quarts de cercle ══════════════════════════════
+       Repris du lanceur TV. Chaque tuile s'arrondit vers son coin extérieur et
+       son contenu se cale sur le centre de gravité du quart (4r/3π ≈ 0,424 q
+       depuis le centre du cercle, d'où --px/--py). Au survol ou au focus, la
+       tuile glisse vers l'extérieur, sa lueur intérieure s'allume et le halo
+       de son coin se ravive derrière le cercle. */
+    .hero-visual{position:relative;z-index:1;display:grid;justify-items:center;pointer-events:none}
+    .quad-tile{pointer-events:auto}
+    .quad{--q:clamp(150px,17vw,236px);--gap:12px;--r:22px;position:relative;will-change:transform;
+      display:grid;grid-template-columns:var(--q) var(--q);grid-template-rows:var(--q) var(--q);gap:var(--gap)}
+
+    .quad-halos{position:absolute;inset:-28%;z-index:-1;pointer-events:none}
+    .quad-halos i{position:absolute;width:64%;height:64%;border-radius:50%;opacity:.32;
+      background:radial-gradient(circle,rgba(var(--c),.5),rgba(var(--c),.16) 40%,rgba(var(--c),0) 68%);
+      transition:opacity .9s var(--ease)}
+    .quad-halos i:nth-child(1){--c:255,242,228;left:0;top:0}
+    .quad-halos i:nth-child(2){--c:199,183,255;right:0;top:0}
+    .quad-halos i:nth-child(3){--c:184,234,255;left:0;bottom:0}
+    .quad-halos i:nth-child(4){--c:191,168,255;right:0;bottom:0}
+    .quad:has(.quad-tile--tl:is(:hover,:focus-visible)) .quad-halos i:nth-child(1),
+    .quad:has(.quad-tile--tr:is(:hover,:focus-visible)) .quad-halos i:nth-child(2),
+    .quad:has(.quad-tile--bl:is(:hover,:focus-visible)) .quad-halos i:nth-child(3),
+    .quad:has(.quad-tile--br:is(:hover,:focus-visible)) .quad-halos i:nth-child(4){opacity:1}
+
+    .quad-tile{position:relative;overflow:hidden;width:var(--q);height:var(--q);
+      background:rgba(16,16,16,.74);border:1px solid var(--line);
+      -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+      outline:2px solid transparent;outline-offset:3px;
+      transition:transform .4s var(--ease),background .4s var(--ease),border-color .4s var(--ease),box-shadow .4s var(--ease)}
+    .quad-tile--tl{--c:255,242,228;--dx:-1;--dy:-1;--px:.576;--py:.576;transform-origin:100% 100%;
+      border-radius:var(--q) var(--r) var(--r) var(--r)}
+    .quad-tile--tr{--c:199,183,255;--dx:1;--dy:-1;--px:.424;--py:.576;transform-origin:0 100%;
+      border-radius:var(--r) var(--q) var(--r) var(--r)}
+    .quad-tile--bl{--c:184,234,255;--dx:-1;--dy:1;--px:.576;--py:.424;transform-origin:100% 0;
+      border-radius:var(--r) var(--r) var(--r) var(--q)}
+    .quad-tile--br{--c:191,168,255;--dx:1;--dy:1;--px:.424;--py:.424;transform-origin:0 0;
+      border-radius:var(--r) var(--r) var(--q) var(--r)}
+    .quad-tile::before{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;
+      background:radial-gradient(circle calc(var(--q) * .78) at calc(var(--px) * 100%) calc(var(--py) * 100%),
+        rgba(var(--c),.3),rgba(var(--c),.08) 50%,rgba(var(--c),0) 80%);
+      transition:opacity .7s var(--ease)}
+    .quad-content{position:absolute;left:calc(var(--px) * 100%);top:calc(var(--py) * 100%);transform:translate(-50%,-50%);
+      display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;white-space:nowrap}
+    .quad-content i{font-size:calc(var(--q) * .16);margin-bottom:10px;color:rgb(var(--c));opacity:.72;
+      filter:drop-shadow(0 0 14px rgba(var(--c),.35));transition:opacity .4s var(--ease),transform .4s var(--ease)}
+    .quad-name{font-size:1.02rem;letter-spacing:.04em;color:var(--dim);transition:color .4s var(--ease)}
+    .quad-hint{font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+
+    .quad-tile:is(:hover,:focus-visible){transform:translate(calc(var(--dx) * 7px),calc(var(--dy) * 7px)) scale(1.03);
+      background:rgba(24,24,24,.88);border-color:rgba(255,255,255,.14)}
+    .quad-tile:is(:hover,:focus-visible)::before{opacity:1}
+    .quad-tile:is(:hover,:focus-visible) .quad-content i{opacity:1;transform:scale(1.08)}
+    .quad-tile:is(:hover,:focus-visible) .quad-name{color:var(--ivory)}
+    .quad-tile:focus-visible{border-color:rgba(var(--c),.55);box-shadow:0 0 0 1px rgba(var(--c),.25),0 0 44px rgba(var(--c),.22)}
+    .quad-tile:active{transform:translate(calc(var(--dx) * 12px),calc(var(--dy) * 12px)) scale(1.06)}
+
+    /* Morphose vers la barre (nav-morph.js) : pendant le défilement, les
+       tuiles passent au-dessus de la barre et suivent le défilement sans
+       transition ; --content efface icônes, sous-titres et halos
+       (le nom reste lisible jusqu'à l'arrivée), --fade les tuiles. */
+    .quad-content i,.quad-hint,.quad-halos{opacity:var(--content,1)}
+    .quad-name{display:block}
+    .quad.is-morphing .quad-name{transition:none;transform-origin:50% 50%;will-change:transform}
+    .hero-visual:has(.quad.is-morphing){z-index:101}
+    .quad.is-morphing .quad-tile{transition:none;transform-origin:0 0;opacity:var(--fade,1)}
+    .quad.is-morphing .quad-tile::before{opacity:0}
+    .quad.is-gone{visibility:hidden}
+    .quad.is-settling .quad-tile{transition:none}
+    /* Indicateur de défilement : un mini menu en quatre quarts qui, par
+       intermittence, se déplie en ligne — l'aperçu de ce que fait le menu
+       quand on défile. Il s'efface dès que la morphose commence (--p). */
     .scroll-cue{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);
-      display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--faint);font-size:.68rem;letter-spacing:.28em;text-transform:uppercase}
-    .scroll-cue .rail{width:1px;height:44px;background:linear-gradient(var(--faint),transparent);position:relative;overflow:hidden}
-    .scroll-cue .rail::after{content:"";position:absolute;top:0;left:0;width:100%;height:14px;
-      background:var(--lavender);animation:railrun 2.4s var(--ease-soft) infinite}
-    @keyframes railrun{0%{transform:translateY(-14px)}100%{transform:translateY(44px)}}
+      display:flex;align-items:center;gap:22px;pointer-events:none;
+      color:var(--faint);font-size:.66rem;letter-spacing:.28em;text-transform:uppercase;
+      opacity:max(0,calc(1 - var(--p,0) * 5))}
+    .cue-disc{position:relative;width:20px;height:20px;flex:none}
+    .cue-disc i{position:absolute;width:9px;height:9px;background:rgba(var(--c),.75);border-radius:var(--r0);
+      box-shadow:0 0 8px rgba(var(--c),.35);animation:cueUnfold 4.4s var(--m-ease) infinite}
+    .cue-disc i:nth-child(1){--c:255,242,228;--r0:9px 2px 2px 2px;--tx:-11px;--ty:5.5px;left:0;top:0}
+    .cue-disc i:nth-child(2){--c:199,183,255;--r0:2px 9px 2px 2px;--tx:-11px;--ty:5.5px;left:11px;top:0}
+    .cue-disc i:nth-child(3){--c:184,234,255;--r0:2px 2px 2px 9px;--tx:11px;--ty:-5.5px;left:0;top:11px}
+    .cue-disc i:nth-child(4){--c:191,168,255;--r0:2px 2px 9px 2px;--tx:11px;--ty:-5.5px;left:11px;top:11px}
+    @keyframes cueUnfold{
+      0%,28%{translate:0 0;border-radius:var(--r0)}
+      42%,72%{translate:var(--tx) var(--ty);border-radius:5px}
+      86%,100%{translate:0 0;border-radius:var(--r0)}
+    }
 
     /* ═══════════ SECTION HEADINGS ═══════════ */
     .sec-head{display:flex;align-items:baseline;gap:20px;margin-bottom:12px}
@@ -364,9 +467,16 @@
     .foot-soc a:hover{color:var(--lavender);transform:translateY(-3px)}
 
     /* ═══════════ MOBILE ═══════════ */
+    /* ── Petit ordinateur : la pilule centrale laisse peu de place aux
+       îlots latéraux, le logo garde seulement son monogramme ── */
+    @media(min-width:921px) and (max-width:1100px){
+      .brand .word{display:none}
+      .brand{padding:6px}
+    }
+
     /* ── Large tablet / small desktop: tighten oversized gaps ── */
     @media(max-width:1080px){
-      .section-pad{padding:100px 0}
+      .section-pad{padding-block:100px}
       .featured,.proj-second{gap:40px;padding:40px}
       .contact-grid{gap:48px}
       .hero-grid{gap:32px}
@@ -374,15 +484,83 @@
 
     /* ── Tablet & below: single column + mobile nav ── */
     @media(max-width:920px){
-      .wrap{padding:0 24px}
-      .nav{padding:18px 24px}
-      .nav.scrolled{padding:12px 24px}
-      .nav-links{display:none}
+      .wrap{padding-inline:24px}
+      /* ── Menu flottant, repris de Vol d'Histoire ──
+         Fermé : la barre flotte, détachée des bords. Ouvert (.open, posé par
+         script.js) : la barre s'élargit et se colle en haut, le panneau se
+         déroule dessous (ligne de grille 0fr → 1fr), les traits du burger se
+         croisent, puis les liens montent de leur masque en cascade. La
+         fermeture rejoue tout à l'envers. Toujours visible : pas de morphose
+         sur téléphone, et les îlots de l'ordinateur redeviennent une barre. */
+      .nav{display:flex;align-items:center;gap:0;pointer-events:auto;
+        top:10px;left:10px;right:10px;flex-wrap:wrap;padding:8px 8px 8px 16px;
+        border:1px solid var(--line);border-radius:22px;background:rgba(5,5,5,.72);
+        -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.35);
+        transition:top var(--m-dur) var(--m-ease) calc(var(--m-total) - var(--m-dur)),
+          left var(--m-dur) var(--m-ease) calc(var(--m-total) - var(--m-dur)),
+          right var(--m-dur) var(--m-ease) calc(var(--m-total) - var(--m-dur)),
+          border-radius var(--m-dur) var(--m-ease) calc(var(--m-total) - var(--m-dur))}
+      .nav.open{top:0;left:0;right:0;border-top-left-radius:0;border-top-right-radius:0;background:var(--void);
+        border-color:var(--line);
+        transition:top var(--m-dur) var(--m-ease),left var(--m-dur) var(--m-ease),right var(--m-dur) var(--m-ease),
+          border-radius var(--m-dur) var(--m-ease),background .3s var(--ease)}
+      .island{border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+      .brand{padding:0}
+      .nav-right{order:2;margin-left:auto;gap:8px;padding:0}
       .burger{display:block}
-      .nav.open .nav-links{display:flex;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:6px;
-        padding:18px 24px 26px;background:rgba(5,5,5,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
-      .nav.open .nav-links a{padding:13px 2px;font-size:.98rem}
-      .nav.open .nav-links a::after{display:none}
+
+      .burger-bar{transition:
+        translate var(--m-icon) var(--m-ease) calc(var(--m-total) - var(--m-icon-delay) - var(--m-icon)),
+        rotate var(--m-icon) var(--m-ease) calc(var(--m-total) - var(--m-icon-delay) - var(--m-icon))}
+      .nav.open .burger-bar{translate:0 0;transition:
+        translate var(--m-icon) var(--m-ease) var(--m-icon-delay),
+        rotate var(--m-icon) var(--m-ease) var(--m-icon-delay)}
+      .nav.open .burger-bar:first-child{rotate:45deg}
+      .nav.open .burger-bar:last-child{rotate:-45deg}
+
+      .nav-panel{display:grid;grid-template-rows:0fr;order:3;flex-basis:100%;opacity:0;visibility:hidden;
+        transition:grid-template-rows var(--m-dur) var(--m-ease) calc(var(--m-total) - var(--m-panel-delay) - var(--m-dur)),
+          opacity var(--m-dur) var(--m-ease) calc(var(--m-total) - var(--m-panel-delay) - var(--m-dur)),
+          visibility 0s linear calc(var(--m-total) - var(--m-panel-delay))}
+      .nav.open .nav-panel{grid-template-rows:1fr;opacity:1;visibility:visible;
+        transition:grid-template-rows var(--m-dur) var(--m-ease) var(--m-panel-delay),
+          opacity var(--m-dur) var(--m-ease) var(--m-panel-delay),visibility 0s linear 0s}
+
+      /* Liste : sans marge ni bordure propres (dans une ligne à 0fr, elles
+         garderaient le panneau entrouvert) ; le filet et l'air passent par
+         ses pseudo-éléments. */
+      .nav-links{grid-column:1;flex-direction:column;align-items:stretch;gap:2px;min-height:0;margin-left:-12px;padding:0;overflow:hidden;counter-reset:nl}
+      .nav-links::before{content:"";flex:none;height:1px;margin:10px 8px 10px 12px;background:var(--line)}
+      .nav-links::after{content:"";flex:none;height:8px}
+      .nav.open .nav-links{max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}
+
+      /* Chaque lien monte de son masque (.nav-item), en cascade selon --i */
+      .nav-item{overflow:hidden;counter-increment:nl;--i:0}
+      .nav-item:nth-child(2){--i:1}
+      .nav-item:nth-child(3){--i:2}
+      .nav-item:nth-child(4){--i:3}
+      .nav-links a{display:flex;align-items:baseline;justify-content:space-between;padding:8px 12px;border-radius:14px;
+        font-size:2rem;font-weight:300;letter-spacing:-.01em;line-height:1.15;color:var(--dim);
+        translate:0 100%;opacity:0;
+        transition:translate var(--m-dur) var(--m-ease) calc((3 - var(--i)) * var(--m-stagger)),
+          opacity var(--m-dur) var(--m-ease) calc((3 - var(--i)) * var(--m-stagger)),
+          color .3s var(--ease),background .3s var(--ease)}
+      .nav.open .nav-links a{translate:0 0;opacity:1;
+        transition:translate var(--m-dur) var(--m-ease) calc(var(--m-items-delay) + var(--i) * var(--m-stagger)),
+          opacity var(--m-dur) var(--m-ease) calc(var(--m-items-delay) + var(--i) * var(--m-stagger)),
+          color .3s var(--ease),background .3s var(--ease)}
+      .nav-links a::after{content:"0" counter(nl);position:static;width:auto;height:auto;background:none;
+        font-size:.72rem;letter-spacing:.22em;color:var(--purple)}
+      .nav-links a:hover{color:var(--ivory);background:rgba(247,245,242,.04)}
+      .nav-links a.active{color:var(--ivory);background:rgba(191,168,255,.1);box-shadow:none}
+      .nav-links a:focus-visible{outline:2px solid var(--lavender);outline-offset:-2px}
+
+      /* Voile sous la barre : un toucher referme le menu (créé par script.js) */
+      .nav-scrim{display:block;position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.6);opacity:0;visibility:hidden;
+        transition:opacity var(--m-dur) var(--m-ease) calc(var(--m-total) - var(--m-dur)),visibility 0s linear var(--m-total)}
+      .nav-scrim.show{opacity:1;visibility:visible;
+        transition:opacity var(--m-dur) var(--m-ease),visibility 0s linear 0s}
+      body.nav-open{overflow:hidden}
 
       /* Hero: top-align so content sits above the fold instead of being
          vertically centered inside a taller-than-viewport section */
@@ -392,24 +570,30 @@
       .tagline{margin-bottom:24px}
       .hero-sub{margin-left:auto;margin-right:auto}
       .hero-cta{justify-content:center}
+      /* Le menu passe au-dessus du titre, assez petit pour garder le titre
+         au-dessus de la ligne de flottaison */
+      .hero-visual{order:-1}
+      .quad{--q:min(38vw,19vh,170px);--gap:9px;--r:16px}
+      .hero .scroll-cue{display:none}
 
       .proj-second .shot{order:-1}
       .skills-grid{grid-template-columns:repeat(2,1fr)}
       .cert-row{grid-template-columns:1fr}
-      .section-pad{padding:84px 0}
+      .section-pad{padding-block:84px}
       .featured,.proj-second{padding:30px}
       .sec-sub{margin-bottom:44px}
     }
 
     /* ── Phone ── */
     @media(max-width:600px){
-      .wrap{padding:0 20px}
-      .nav{padding:16px 20px}
+      .wrap{padding-inline:20px}
       .hero{padding-top:100px}
       .scroll-cue{display:none}
       .hero-sub{font-size:1rem;margin-bottom:32px}
       .hero-cta{flex-direction:column;align-items:stretch;width:100%;gap:12px}
       .hero-cta .btn{width:100%;justify-content:center}
+      .quad-name{font-size:.86rem}
+      .quad-hint{display:none}
       .sec-head{gap:14px}
       .featured,.proj-second{padding:24px;border-radius:28px}
       .proj-title{font-size:1.8rem}
@@ -423,10 +607,12 @@
 
     /* ── Small phone ── */
     @media(max-width:380px){
-      .wrap{padding:0 16px}
+      .wrap{padding-inline:16px}
       .hero h1{font-size:clamp(2.6rem,13vw,3.1rem)}
-      .brand{font-size:1rem;letter-spacing:.1em}
+      .brand{gap:8px;font-size:.95rem;letter-spacing:.06em}
       .brand .mark{height:30px}
+      .nav{padding:6px 6px 6px 12px}
+      .nav-right{gap:2px}
       .skills-grid{gap:10px}
       .skill{padding:26px 12px}
       .stats{gap:8px}
@@ -437,5 +623,7 @@
     @media(prefers-reduced-motion:reduce){
       *{animation:none!important;transition-duration:.01ms!important}
       .reveal{opacity:1;transform:none;filter:none}
+      /* La règle globale raccourcit les durées mais garde les délais du menu */
+      .nav,.nav-panel,.nav-links a,.burger-bar,.nav-scrim{transition:none!important}
       .hero h1 .l span{transform:none}
     }

@@ -6,6 +6,8 @@
   const T = isEN
     ? {
         sending: 'Sending…',
+        menuOpen: 'Open menu',
+        menuClose: 'Close menu',
         ok: { title: 'Message sent', message: "Thanks! I'll get back to you very soon." },
         invalid: { title: 'A few fields to check', message: 'Please review the highlighted fields.' },
         rate: { title: 'Easy there', message: 'Several messages in a row. Please try again in a few minutes.' },
@@ -13,6 +15,8 @@
       }
     : {
         sending: 'Envoi en cours…',
+        menuOpen: 'Ouvrir le menu',
+        menuClose: 'Fermer le menu',
         ok: { title: 'Message envoyé', message: 'Merci ! Je vous réponds très vite.' },
         invalid: { title: 'Quelques champs à revoir', message: 'Vérifiez les champs signalés.' },
         rate: { title: 'Doucement', message: "Plusieurs messages d'affilée. Réessayez dans quelques minutes." },
@@ -27,13 +31,14 @@
   /* Nav: scroll state, active link, glow parallax (glows cross left↔right by scroll progress) */
   const nav = document.getElementById('nav');
   const links = [...document.querySelectorAll('.nav-links a')];
-  const ids = links.map(a => (a.getAttribute('href') || '').replace('#', '')).filter(Boolean);
+  // Only in-page anchors mark a section active (the CV link is a download).
+  const ids = links.map(a => a.getAttribute('href') || '').filter(h => h.startsWith('#')).map(h => h.slice(1));
   const sections = ids.map(id => document.getElementById(id)).filter(Boolean);
   const plls = [...document.querySelectorAll('.pll')];
 
   addEventListener('scroll', () => {
     if (nav) nav.classList.toggle('scrolled', scrollY > 40);
-    let cur = ids[0];
+    let cur = null; // above the first section (hero): no link is active
     for (const s of sections) { if (scrollY >= s.offsetTop - 160) cur = s.id; }
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = ids[ids.length - 1];
     links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
@@ -44,10 +49,39 @@
     }
   }, { passive: true });
 
-  /* Mobile menu */
+  /* Mobile menu — floating bar, same choreography as Vol d'Histoire (style.css):
+     .open widens the bar, unrolls the panel and lifts the links in cascade. */
   const burger = document.getElementById('burger');
-  if (burger && nav) burger.addEventListener('click', () => nav.classList.toggle('open'));
-  links.forEach(a => a.addEventListener('click', () => nav && nav.classList.remove('open')));
+  const MOBILE_MENU = matchMedia('(max-width:920px)');
+  if (burger && nav) {
+    const scrim = document.createElement('div');
+    scrim.className = 'nav-scrim';
+    scrim.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(scrim);
+
+    const setMenu = (open) => {
+      nav.classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', String(open));
+      burger.setAttribute('aria-label', open ? T.menuClose : T.menuOpen);
+      scrim.classList.toggle('show', open);
+      document.body.classList.toggle('nav-open', open);
+    };
+    const isOpen = () => nav.classList.contains('open');
+
+    burger.addEventListener('click', () => {
+      setMenu(!isOpen());
+      if (isOpen()) links[0] && links[0].focus({ preventScroll: true });
+    });
+    scrim.addEventListener('click', () => setMenu(false));
+    links.forEach(a => a.addEventListener('click', () => setMenu(false)));
+    MOBILE_MENU.addEventListener('change', (e) => { if (!e.matches) setMenu(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !isOpen()) return;
+      const focusInMenu = nav.querySelector('.nav-links').contains(document.activeElement);
+      setMenu(false);
+      if (focusInMenu) burger.focus();
+    });
+  }
 
   /* Reveal on scroll */
   const io = new IntersectionObserver((es) => {
@@ -73,7 +107,10 @@
   if (hfs.length && !reduceMo) {
     addEventListener('pointermove', (e) => {
       const x = (e.clientX / innerWidth - .5), y = (e.clientY / innerHeight - .5);
-      hfs.forEach(el => { const d = +el.dataset.depth; el.style.transform = 'translate3d(' + (x * d) + 'px,' + (y * d) + 'px,0)'; });
+      hfs.forEach(el => {
+        if (el.classList.contains('is-morphing')) return; // nav-morph.js owns the tiles' geometry
+        const d = +el.dataset.depth; el.style.transform = 'translate3d(' + (x * d) + 'px,' + (y * d) + 'px,0)';
+      });
     }, { passive: true });
   }
 
