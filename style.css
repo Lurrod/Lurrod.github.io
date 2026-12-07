@@ -40,14 +40,17 @@
     }
 
     *{margin:0;padding:0;box-sizing:border-box}
-    html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+    /* Débordements horizontaux coupés au bord de l'écran (clip, pas hidden : la
+       page ne devient pas défilable sur l'axe X) ; html en clip pour que la
+       règle du body s'applique au body et ne soit pas reportée sur la fenêtre. */
+    html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
     body{
       font-family:'Hanken Grotesk',system-ui,sans-serif;
       background:var(--void);
       color:var(--ivory);
       font-weight:300;
       line-height:1.6;
-      overflow-x:hidden;
+      overflow-x:clip;
       position:relative;
       min-height:100vh;
     }
@@ -148,9 +151,7 @@
     .nav-scrim{display:none}
 
     /* ═══════════ HERO ═══════════ */
-    /* overflow-x:clip : les halos du menu ne créent pas de défilement horizontal,
-       sans gêner le trajet vertical des tuiles vers la barre. */
-    .hero{min-height:100vh;display:flex;align-items:center;padding-top:90px;overflow-x:clip}
+    .hero{min-height:100vh;display:flex;align-items:center;padding-top:90px}
     .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;width:100%}
     .hero-copy{position:relative;z-index:1}
     .tagline{display:inline-flex;align-items:center;gap:11px;font-size:.76rem;letter-spacing:.16em;
